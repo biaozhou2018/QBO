@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QuickBooks OAuth Callback</title>
+    <meta charset="utf-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 100px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2ca01c;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <script>
+        // Extract OAuth parameters from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        const realmId = urlParams.get('realmId');
+        const state = urlParams.get('state');
+        
+        // Redirect to localhost with all parameters
+        if (code && realmId) {
+            const localUrl = `http://localhost:8000/callback?code=${encodeURIComponent(code)}&realmId=${encodeURIComponent(realmId)}&state=${encodeURIComponent(state || '')}`;
+            
+            // Attempt redirect
+            window.location.href = localUrl;
+            
+            // Show message after brief delay
+            setTimeout(function() {
+                document.getElementById('message').innerHTML = 
+                    '<h2>Authorization Received!</h2>' +
+                    '<p>If your browser did not redirect automatically, please close this window and return to your application.</p>' +
+                    '<p><small>You can close this tab now.</small></p>';
+            }, 2000);
+        } else {
+            // Error: missing parameters
+            document.getElementById('message').innerHTML = 
+                '<h2>Authorization Failed</h2>' +
+                '<p>Missing required OAuth parameters.</p>' +
+                '<p>Please try again from your application.</p>';
+        }
+    </script>
+</head>
+<body>
+    <div id="message">
+        <h2>Completing QuickBooks Authorization...</h2>
+        <div class="spinner"></div>
+        <p>Please wait while we redirect you back to the application.</p>
+    </div>
+</body>
+</html>
